@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 3: Linux Commands Complete | Think Champ Pvt Ltd</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Brand Colors */
+            --primary: #00f2ea;
+            --secondary: #ff0055;
+            --accent: #ffee00;
+            --success: #00ff9d;
+            --bg-dark: #0a0b10;
+            --bg-panel: #14161f;
+            --text-main: #e0e6ed;
+            --text-muted: #94a3b8;
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--bg-panel);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+        .brand span { color: #fff; display: block; font-size: 0.8rem; font-weight: 400; color: var(--text-muted); margin-top: 5px; }
+
+        .nav-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+
+        .nav-btn {
+            background: transparent; border: none;
+            color: var(--text-muted); text-align: left;
+            font-size: 0.85rem; cursor: pointer;
+            padding: 8px 10px; border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: rgba(0, 242, 234, 0.1); color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* --- Main Content Layout --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 3rem 2rem;
+            max-width: 1000px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: calc(var(--sidebar-width) + 40px);
+            top: 0; bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent), var(--secondary));
+            z-index: -1; opacity: 0.3;
+        }
+
+        /* Vertical Concept Block */
+        .concept-block {
+            background-color: var(--bg-panel);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            border-left: 4px solid var(--primary);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .concept-number {
+            position: absolute;
+            top: -20px; left: 20px;
+            background: var(--bg-dark);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.2rem;
+            z-index: 2;
+        }
+
+        h2 { font-size: 1.8rem; margin-bottom: 1.5rem; color: #fff; }
+        h3 { font-size: 1.3rem; margin: 2rem 0 1rem 0; color: var(--accent); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        p { margin-bottom: 1rem; color: var(--text-muted); }
+        
+        ul { list-style: none; margin-left: 10px; margin-bottom: 1rem; }
+        ul li::before { content: "•"; color: var(--primary); margin-right: 8px; }
+
+        /* Terminal Simulation Styling */
+        .terminal-window {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        .terminal-header {
+            background: #1e212b;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            color: #888;
+            border-bottom: 1px solid #333;
+        }
+        .terminal-body {
+            padding: 15px;
+            color: #ccc;
+        }
+        .cmd-input { color: var(--success); }
+        .cmd-output { color: #fff; margin-bottom: 10px; display: block; }
+        .cmd-comment { color: #666; font-style: italic; display: block; margin-top: 5px;}
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+
+        /* Warning Box */
+        .warning-box {
+            background: rgba(255, 0, 85, 0.1);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; padding: 1rem; justify-content: space-between; }
+            .nav-links { display: none; }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .timeline-line { display: none; }
+            .concept-block { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="sidebar">
+        <div class="brand">
+            Think Champ Pvt Ltd
+            <span>Class 3: Complete Guide</span>
+        </div>
+        <ul class="nav-links">
+            <li><button class="nav-btn active" onclick="scrollToSection('fileops')">1️⃣ File Operations</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('textedit')">2️⃣ Text Editing</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('sysinfo')">3️⃣ System Info</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('root')">4️⃣ Root Access</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('packages')">5️⃣ Packages</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('internet')">6️⃣ Internet Testing</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('network-lab')">7️⃣ Network Lab</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('nmap')">8️⃣ Nmap Scanning</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('port-security')">9️⃣ Port Security</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('file-mgmt')">🔟 File Mgmt (cp/mv)</button></li>
+            <li><button class="nav-btn" onclick="scrollToSection('searching')">1️⃣1️⃣ Searching</button></li>
+        </ul>
+    </nav>
+
+    <div class="timeline-line"></div>
+
+    <main class="main-content">
+
+        <!-- Section 1: File Operations -->
+        <section id="fileops" class="concept-block">
+            <div class="concept-number">1</div>
+            <h2>🗂️ File Operations</h2>
+            <p>Basic navigation and management of the file system.</p>
+
+            <h3>pwd - Print Working Directory</h3>
+            <p>Shows your current location in the system.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ pwd</span><br>
+                    <span class="cmd-output">/home/kali</span>
+                </div>
+            </div>
+
+            <h3>ls - List Files</h3>
+            <p>Shows files and folders in the current directory.</p>
+            <ul>
+                <li><code>ls -l</code> : Detailed list (permissions, owner, size).</li>
+                <li><code>ls -a</code> : Show hidden files (starting with <code>.</code>).</li>
+            </ul>
+
+            <h3>cd - Change Directory</h3>
+            <p>Move between folders.</p>
+            <ul>
+                <li><code>cd [folder_name]</code> : Enter a folder.</li>
+                <li><code>cd ..</code> : Go back one level.</li>
+                <li><code>cd ~</code> : Go to home directory.</li>
+            </ul>
+
+            <h3>mkdir - Make Directory</h3>
+            <p>Creates a new folder.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ mkdir new_folder</span>
+                </div>
+            </div>
+
+            <h3>rm - Remove</h3>
+            <p>Deletes files or folders.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ rm file.txt</span>
+                </div>
+            </div>
+            <div class="warning-box">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div><strong>Warning:</strong> <code>rm -rf [folder]</code> deletes everything inside without asking. Use with caution!</div>
+            </div>
+        </section>
+
+        <!-- Section 2: Text Editing -->
+        <section id="textedit" class="concept-block">
+            <div class="concept-number">2</div>
+            <h2>📄 Text Editing</h2>
+
+            <h3>cat - View & Create</h3>
+            <p>View file content directly in the terminal.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ cat file.txt</span><br>
+                    <span class="cmd-output">Hello World</span>
+                </div>
+            </div>
+            <p><strong>Tip:</strong> Use <code>cat > file.txt</code> to create a file instantly. Press <strong>Ctrl + D</strong> to save.</p>
+
+            <h3>nano - Text Editor</h3>
+            <p>Opens a simple text editor interface.</p>
+            <ul>
+                <li>Save: <strong>Ctrl + O</strong> then Enter.</li>
+                <li>Exit: <strong>Ctrl + X</strong>.</li>
+            </ul>
+        </section>
+
+        <!-- Section 3: System Info -->
+        <section id="sysinfo" class="concept-block">
+            <div class="concept-number">3</div>
+            <h2>🧠 System Information</h2>
+
+            <h3>whoami</h3>
+            <p>Shows current logged-in user.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ whoami</span><br>
+                    <span class="cmd-output">kali</span>
+                </div>
+            </div>
+
+            <h3>id</h3>
+            <p>Shows User ID (UID), Group ID (GID), and groups.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ id</span><br>
+                    <span class="cmd-output">uid=1000(kali) gid=1000(kali) groups=1000(kali),27(sudo)</span>
+                </div>
+            </div>
+            <p><strong>Meaning:</strong> UID 0 is root (superuser). UID 1000+ are normal users.</p>
+
+            <h3>uname -a</h3>
+            <p>Shows Kernel version and OS info.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ uname -a</span><br>
+                    <span class="cmd-output">Linux kali 6.6.9-amd64 #1 SMP Debian 6.6.9-1 x86_64 GNU/Linux</span>
+                </div>
+            </div>
+
+            <h3>history</h3>
+            <p>Shows previously used commands. Very important in digital forensics.</p>
+        </section>
+
+        <!-- Section 4: Root Access -->
+        <section id="root" class="concept-block">
+            <div class="concept-number">4</div>
+            <h2>👑 Root Access</h2>
+            
+            <h3>sudo - SuperUser DO</h3>
+            <p>Runs a command as Administrator.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ sudo [command]</span>
+                </div>
+            </div>
+            <p>Many hacking tools (like Nmap OS detection) require root privileges to function.</p>
+        </section>
+
+        <!-- Section 5: Packages -->
+        <section id="packages" class="concept-block">
+            <div class="concept-number">5</div>
+            <h2>📦 Package Management</h2>
+            <p>Hackers keep their tools updated to avoid bugs.</p>
+
+            <h3>sudo apt update</h3>
+            <p>Updates the list of available packages from the repositories.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ sudo apt update</span><br>
+                    <span class="cmd-output">Hit:1 http://kali.download/kali kali-rolling InRelease<br>Reading package lists... Done</span>
+                </div>
+            </div>
+
+            <h3>sudo apt upgrade</h3>
+            <p>Updates the installed software to the latest version.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ sudo apt upgrade</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Internet Testing -->
+        <section id="internet" class="concept-block">
+            <div class="concept-number">6</div>
+            <h2>🌍 Internet Testing</h2>
+
+            <h3>ping</h3>
+            <p>Checks connectivity to a server (e.g., google.com).</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ ping google.com</span><br>
+                    <span class="cmd-output">64 bytes from google.com: icmp_seq=1 ttl=117 time=12.4 ms</span>
+                </div>
+            </div>
+
+            <h3>curl</h3>
+            <p>Fetches the raw HTML/content of a website.</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ curl google.com</span><br>
+                    <span class="cmd-output">&lt;HTML&gt;&lt;HEAD&gt;&lt;meta http-equiv="content-type" ...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Network Lab (Practical) -->
+        <section id="network-lab" class="concept-block">
+            <div class="concept-number">7</div>
+            <h2>🌐 Network Lab: Opening a Port</h2>
+            <p>Before scanning, we need an open port. Let's create a simple web server.</p>
+
+            <h3>Step 1: Start Python Server</h3>
+            <div class="terminal-window">
+                <div class="terminal-header">Terminal 1</div>
+                <div class="terminal-body">
+                    <span class="cmd-input">$ python3 -m http.server 8080</span><br>
+                    <span class="cmd-output">Serving HTTP on 0.0.0.0 port 8080 ...</span>
+                </div>
+            </div>
+
+            <h3>Step 2: Verify with ss</h3>
+            <p>Open a <strong>new terminal</strong> and use <code>ss</code>.</p>
+            <div class="terminal-window">
+                <div class="terminal-header">Terminal 2</div>
+                <div class="terminal-body">
+                    <span class="cmd-input">$ sudo ss -tulnp</span><br>
+                    <span class="cmd-output">tcp LISTEN 0 5 0.0.0.0:8080 users:(("python3",pid=1234))</span>
+                </div>
+            </div>
+            <p style="color: var(--success);">✅ Now port 8080 is confirmed open.</p>
+        </section>
+
+        <!-- Section 8: Nmap -->
+        <section id="nmap" class="concept-block">
+            <div class="concept-number">8</div>
+            <h2>🔍 Nmap Practical Scanning</h2>
+
+            <h3>Installation</h3>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ sudo apt install nmap</span>
+                </div>
+            </div>
+
+            <h3>1. Basic Scan</h3>
+            <p>Find IP: <code>ip addr</code> (e.g., 192.168.145.128)</p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ nmap 192.168.145.128</span><br>
+                    <span class="cmd-output">
+                        PORT     STATE SERVICE<br>
+                        8080/tcp open  http-proxy
+                    </span>
+                </div>
+            </div>
+
+            <h3>2. Advanced Commands</h3>
+            <ul>
+                <li><code>nmap -p 8080 [IP]</code> : Scan specific port.</li>
+                <li><code>nmap -p- [IP]</code> : Scan ALL 65535 ports.</li>
+                <li><code>nmap -sV [IP]</code> : Detect Service Version.</li>
+                <li><code>sudo nmap -O [IP]</code> : Detect OS (needs sudo).</li>
+                <li><code>nmap 192.168.1.0/24</code> : Scan entire network.</li>
+            </ul>
+        </section>
+
+        <!-- Section 9: Port Security -->
+        <section id="port-security" class="concept-block">
+            <div class="concept-number">9</div>
+            <h2>🛡️ Port Security Theory</h2>
+            <p>Security depends on the service running, if it's updated, and if it's exposed.</p>
+            
+            <h3>✅ Secure Ports (When Protected)</h3>
+            <table class="data-table">
+                <thead><tr><th>Port</th><th>Service</th><th>Secure When...</th></tr></thead>
+                <tbody>
+                    <tr><td>22</td><td>SSH</td><td>Strong password / Key-based login</td></tr>
+                    <tr><td>443</td><td>HTTPS</td><td>Always secure (Encrypted)</td></tr>
+                    <tr><td>8080</td><td>Dev Web</td><td>Safe in local lab only</td></tr>
+                    <tr><td>3306</td><td>MySQL</td><td>Bound to localhost only</td></tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 2rem;">⚠️ Risky Ports</h3>
+            <table class="data-table">
+                <thead><tr><th>Port</th><th>Service</th><th>Why Risky?</th></tr></thead>
+                <tbody>
+                    <tr><td>21</td><td>FTP</td><td>Sends passwords in plain text</td></tr>
+                    <tr><td>23</td><td>Telnet</td><td>No encryption at all</td></tr>
+                    <tr><td>3389</td><td>RDP</td><td>Target for brute-force attacks</td></tr>
+                    <tr><td>445</td><td>SMB</td><td>Used in Ransomware attacks</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Section 10: File Management -->
+        <section id="file-mgmt" class="concept-block">
+            <div class="concept-number">10</div>
+            <h2>📂 Copy (cp) & Move (mv)</h2>
+
+            <h3>cp - Copy</h3>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ cp file1.txt file2.txt</span><span class="cmd-comment"># Creates copy</span><br>
+                    <span class="cmd-input">$ cp file1.txt /home/kali/Documents/</span><span class="cmd-comment"># Copy to folder</span><br>
+                    <span class="cmd-input">$ cp -r folder1 folder2</span><span class="cmd-comment"># Copy folder (recursive)</span>
+                </div>
+            </div>
+
+            <h3>mv - Move / Rename</h3>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ mv old.txt new.txt</span><span class="cmd-comment"># Rename</span><br>
+                    <span class="cmd-input">$ mv file.txt /home/kali/Desktop/</span><span class="cmd-comment"># Move</span><br>
+                    <span class="cmd-input">$ mv file1.txt /home/kali/Desktop/file2.txt</span><span class="cmd-comment"># Move AND Rename</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 11: Searching -->
+        <section id="searching" class="concept-block">
+            <div class="concept-number">11</div>
+            <h2>🔍 Advanced Searching (find & grep)</h2>
+
+            <h3>find - Search Files</h3>
+            <p><strong>Syntax:</strong> <code>find [location] -name [filename]</code></p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ sudo find / -name test.txt</span><span class="cmd-comment"># Search whole system</span><br>
+                    <span class="cmd-input">$ find /home/kali -name "*.txt"</span><span class="cmd-comment"># Wildcard search</span><br>
+                    <span class="cmd-input">$ find /home/kali -iname test.txt</span><span class="cmd-comment"># Ignore case</span>
+                </div>
+            </div>
+
+            <h3>grep - Search Inside Files</h3>
+            <p><strong>Syntax:</strong> <code>grep [word] [file]</code></p>
+            <div class="terminal-window">
+                <div class="terminal-body">
+                    <span class="cmd-input">$ grep "password" config.txt</span><br>
+                    <span class="cmd-output">password=12345</span><br>
+                    <span class="cmd-input">$ grep -r "password" /home/kali</span><span class="cmd-comment"># Recursive (Search all files inside folder)</span>
+                </div>
+            </div>
+            <p style="color: var(--accent);">🔥 Used in security auditing to find credentials.</p>
+        </section>
+
+    </main>
+
+    <footer style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+        <p>&copy; 2024 Think Champ Pvt Ltd. Class 3 Complete Material.</p>
+    </footer>
+
+    <script>
+        // Smooth Scroll
+        function scrollToSection(id) {
+            const section = document.getElementById(id);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Active Nav Highlight
+        const sections = document.querySelectorAll("section");
+        const navBtns = document.querySelectorAll(".nav-btn");
+
+        window.addEventListener("scroll", () => {
+            let current = "";
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute("id");
+                }
+            });
+
+            navBtns.forEach((btn) => {
+                btn.classList.remove("active");
+                if (btn.getAttribute("onclick").includes(current)) {
+                    btn.classList.add("active");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
